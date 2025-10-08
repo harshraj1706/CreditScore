@@ -1,0 +1,34 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LandingPage from "./components/LandingPage"
+import Payment from "./components/Payment"
+import Success from "./components/Success"
+import Failure from "./components/Failure"
+import GetStarted from "./pages/GetStarted";
+import PaymentDetails from "./pages/PaymentDetails";
+import SignupPage from "./pages/Signup";
+import SigninPage from "./pages/Signin";
+import Frequency from "./pages/Frequency";
+import Recharge from "./pages/Recharge";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/payment" element={<Payment />} />
+        <Route path="/get-started" element={<GetStarted />} />
+        <Route path="/success" element={<Success />} />
+        <Route path="/failure" element={<Failure />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/payment-details" element={<PaymentDetails />} />
+        <Route path ="/signin" element={<SigninPage />} />
+        <Route path="/frequency" element={<Frequency />} />
+        <Route path="/recharge" element={<Recharge />} /> 
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+
