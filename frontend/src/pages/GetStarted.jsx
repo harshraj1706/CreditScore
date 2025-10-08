@@ -39,11 +39,21 @@ const GetStarted = () => {
           </button>
 
 
-          <button className="bg-green-800 bg-opacity-50 border border-green-300 px-8 py-4 rounded-md hover:bg-green-700 transition text-white font-medium w-60 text-left">
+          <button className="bg-green-800 bg-opacity-50 border border-green-300 px-8 py-4 rounded-md hover:bg-green-700 transition text-white font-medium w-60 text-left"
+            onClick={() => {
+              console.log("Navigating to /bills");
+              navigate("/bills");
+            }}
+          >
             Other Bills
           </button>
 
-          <button className="bg-green-800 bg-opacity-50 border border-green-300 px-8 py-4 rounded-md hover:bg-green-700 transition text-white font-medium w-60 text-left">
+
+
+          <button
+            className="bg-green-800 bg-opacity-50 border border-green-300 px-8 py-4 rounded-md hover:bg-green-700 transition text-white font-medium w-60 text-left"
+            onClick={() => navigate("/sms")}
+          >
             Your Vouchers
           </button>
         </div>

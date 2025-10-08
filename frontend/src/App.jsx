@@ -9,6 +9,8 @@ import SignupPage from "./pages/Signup";
 import SigninPage from "./pages/Signin";
 import Frequency from "./pages/Frequency";
 import Recharge from "./pages/Recharge";
+import Bill from "./pages/Bill";
+import Sms from "./pages/Sms";
 
 function App() {
   return (
@@ -24,6 +26,8 @@ function App() {
         <Route path ="/signin" element={<SigninPage />} />
         <Route path="/frequency" element={<Frequency />} />
         <Route path="/recharge" element={<Recharge />} /> 
+        <Route path="/bills" element={<Bill />} />  
+        <Route path="/sms" element={<Sms />} />
       </Routes>
     </BrowserRouter>
   );

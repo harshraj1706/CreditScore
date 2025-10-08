@@ -79,18 +79,188 @@
 
 
 
+// import express from "express";
+// import cors from "cors";
+// import mongoose from "mongoose";
+// import dotenv from "dotenv";
+// import { StandardCheckoutClient, StandardCheckoutPayRequest, Env } from "pg-sdk-node";
+// import { randomUUID } from "crypto";
+
+// dotenv.config();
+
+// const app = express();
+// app.use(express.json());
+// app.use(cors());
+
+// // -------------------- MongoDB --------------------
+// mongoose.connect("mongodb://localhost:27017/creditSeva");
+// mongoose.connection.on("connected", () => console.log("✅ Connected to MongoDB"));
+// mongoose.connection.on("error", (err) => console.error("❌ MongoDB connection error:", err));
+
+// const paymentSchema = new mongoose.Schema({
+//   name: String,
+//   amount: Number,
+//   merchantOrderId: String,
+//   status: { type: String, default: "PENDING" },
+//   time: { type: Date, default: Date.now },
+// });
+// const Payment = mongoose.model("Payment", paymentSchema);
+
+// // -------------------- PhonePe SDK --------------------
+// const clientId = process.env.CLIENT_ID;
+// const clientSecret = process.env.CLIENT_SECRET;
+// const env = Env.SANDBOX; // Use Env.PRODUCTION for live
+// const clientVersion = 1;
+
+// if (!clientId || !clientSecret) {
+//   console.error("❌ CLIENT_ID or CLIENT_SECRET not set in .env");
+//   process.exit(1);
+// }
+
+// const client = StandardCheckoutClient.getInstance(clientId, clientSecret, clientVersion, env);
+
+// // -------------------- Routes --------------------
+
+// // Create Payment Order
+// app.post("/create_order", async (req, res) => {
+//   try {
+//     const { amount, name } = req.body;
+//     if (!amount || !name) return res.status(400).json({ message: "Amount & Name required" });
+
+//     const merchantOrderId = randomUUID();
+
+//     // Save payment first
+//     const newPayment = new Payment({ name, amount, merchantOrderId });
+//     await newPayment.save();
+
+//     // Build PhonePe request
+//     const request = StandardCheckoutPayRequest.builder()
+//       .merchantOrderId(merchantOrderId)
+//       .amount(amount * 100) // in paise
+//       .redirectUrl("http://localhost:5173/payment-success")
+//       .build();
+
+//     console.log("🔹 Initiating PhonePe payment with merchantOrderId:", merchantOrderId);
+
+//     const response = await client.pay(request);
+
+//     console.log("🔹 PhonePe response:", response);
+
+//     if (!response || !response.redirectUrl) {
+//       return res.status(500).json({ message: "Payment initiation failed. Check Client ID, Client Secret, or Redirect URL." });
+//     }
+
+//     res.json({ checkoutPageUrl: response.redirectUrl, merchantOrderId });
+//   } catch (err) {
+//     console.error("❌ Error creating order:", err);
+//     res.status(500).json({ message: "Error creating order", error: err.message });
+//   }
+// });
+
+// // Check Payment Status
+// app.get("/check-status", async (req, res) => {
+//   try {
+//     const { merchantOrderId } = req.query;
+//     if (!merchantOrderId) return res.status(400).json({ error: "Invalid merchantOrderId" });
+
+//     console.log("🔹 Checking status for merchantOrderId:", merchantOrderId);
+
+//     const response = await client.getOrderStatus(merchantOrderId);
+
+//     console.log("🔹 PhonePe status response:", response);
+
+//     // Update payment status in DB
+//     if (response.state) {
+//       await Payment.findOneAndUpdate(
+//         { merchantOrderId },
+//         { status: response.state },
+//         { new: true }
+//       );
+//     }
+
+//     if (response.state === "COMPLETED") {
+//       return res.redirect("http://localhost:5173/success");
+//     } else {
+//       return res.redirect("http://localhost:5173/failure");
+//     }
+//   } catch (err) {
+//     console.error("❌ Error checking status:", err);
+//     res.status(500).json({ error: "Internal Server Error", message: err.message });
+//   }
+// });
+
+// // Get all Payments
+// app.get("/get_payments", async (req, res) => {
+//   try {
+//     const payments = await Payment.find().sort({ time: -1 });
+//     res.status(200).json(payments);
+//   } catch (err) {
+//     console.error("❌ Error fetching payments:", err);
+//     res.status(500).json({ message: "Error fetching payments", error: err.message });
+//   }
+// });
+
+
+// //Frequency counter
+// // -------------------- Get Payment Frequency --------------------
+// app.get("/get_payment_frequency", async (req, res) => {
+//   try {
+//     const payments = await Payment.find();
+
+//     // Current date
+//     const now = new Date();
+
+//     // Filter payments for different time ranges
+//     const oneDayAgo = new Date(now);
+//     oneDayAgo.setDate(now.getDate() - 1);
+
+//     const oneWeekAgo = new Date(now);
+//     oneWeekAgo.setDate(now.getDate() - 7);
+
+//     const oneMonthAgo = new Date(now);
+//     oneMonthAgo.setMonth(now.getMonth() - 1);
+
+//     const dailyCount = payments.filter(p => p.time >= oneDayAgo).length;
+//     const weeklyCount = payments.filter(p => p.time >= oneWeekAgo).length;
+//     const monthlyCount = payments.filter(p => p.time >= oneMonthAgo).length;
+
+//     res.json({
+//       daily: dailyCount,
+//       weekly: weeklyCount,
+//       monthly: monthlyCount,
+//       total: payments.length
+//     });
+//   } catch (err) {
+//     console.error("❌ Error calculating frequency:", err);
+//     res.status(500).json({ message: "Error calculating frequency" });
+//   }
+// });
+
+
+// // -------------------- Server --------------------
+// const PORT = process.env.PORT || 5000;
+// app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+
+
+
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import { StandardCheckoutClient, StandardCheckoutPayRequest, Env } from "pg-sdk-node";
 import { randomUUID } from "crypto";
+import twilio from "twilio";
 
 dotenv.config();
 
 const app = express();
 app.use(express.json());
 app.use(cors());
+
+
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+const twilioClient = new twilio(accountSid, authToken);
 
 // -------------------- MongoDB --------------------
 mongoose.connect("mongodb://localhost:27017/creditSeva");
@@ -233,6 +403,34 @@ app.get("/get_payment_frequency", async (req, res) => {
   } catch (err) {
     console.error("❌ Error calculating frequency:", err);
     res.status(500).json({ message: "Error calculating frequency" });
+  }
+});
+
+app.post("/send-sms", async (req, res) => {
+  const { to, message } = req.body;
+
+  if (!to || !message) {
+    return res.status(400).json({ error: "Phone number and message are required" });
+  }
+
+  try {
+    const result = await twilioClient.messages.create({
+      body: message,
+      from: process.env.TWILIO_PHONE_NUMBER, // e.g. "+1234567890"
+      to: to,
+    });
+
+    res.status(200).json({
+      sid: result.sid,
+      message: "SMS sent successfully",
+      result,
+    });
+  } catch (error) {
+    console.error("❌ SMS Error:", error.message);
+    res.status(500).json({
+      error: "Failed to send SMS",
+      details: error.message,
+    });
   }
 });
 
