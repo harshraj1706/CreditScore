@@ -521,9 +521,24 @@ app.get("/get_bills", async (req, res) => {
 });
 
 // -------------------- MongoDB --------------------
-mongoose.connect("mongodb://localhost:27017/creditSeva");
-mongoose.connection.on("connected", () => console.log("✅ Connected to MongoDB"));
-mongoose.connection.on("error", (err) => console.error("❌ MongoDB connection error:", err));
+// mongoose.connect("mongodb://localhost:27017/creditSeva");
+// mongoose.connection.on("connected", () => console.log("✅ Connected to MongoDB"));
+// mongoose.connection.on("error", (err) => console.error("❌ MongoDB connection error:", err));
+
+
+mongoose.connect(process.env.MONGO_URI, {
+  dbName: "creditSeva",      // <-- your database name
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+});
+
+mongoose.connection.on("connected", () =>
+  console.log("✅ Connected to MongoDB Atlas")
+);
+
+mongoose.connection.on("error", (err) =>
+  console.error("❌ MongoDB connection error:", err)
+);
 
 const paymentSchema = new mongoose.Schema({
   name: String,

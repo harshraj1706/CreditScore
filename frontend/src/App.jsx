@@ -12,6 +12,7 @@ import Recharge from "./pages/Recharge";
 import Bill from "./pages/Bill";
 import Sms from "./pages/Sms";
 import Dashboard from "./components/Dashboard";
+import LoanEligibility from "./components/LoanEligibility";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         <Route path="/bills" element={<Bill />} />  
         <Route path="/sms" element={<Sms />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/loan_eligibility" element={<LoanEligibility />} />
       </Routes>
     </BrowserRouter>
   );

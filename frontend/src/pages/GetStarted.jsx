@@ -75,9 +75,6 @@
 // export default GetStarted;
 
 
-
-
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Grid, Wallet, Phone, FileText, Gift } from "lucide-react";
@@ -86,7 +83,7 @@ const GetStarted = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#1AA6B7] flex flex-col text-white font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-cyan-700 to-green-800 flex flex-col text-white font-sans">
       {/* Header */}
       <header className="flex justify-between items-center px-10 py-6">
         <h1 className="text-3xl font-semibold">CreditSeva</h1>
@@ -99,16 +96,16 @@ const GetStarted = () => {
       </header>
 
       {/* Main Container */}
-      <div className="flex flex-col md:flex-row flex-1 items-center justify-center px-10 md:px-20 gap-10">
+      <div className="flex flex-col md:flex-row flex-1 items-center justify-center px-10 md:px-20 gap-10 relative">
         {/* Left Section */}
-        <div className="w-full md:w-1/2 space-y-6">
+        <div className="w-full md:w-1/2 bg-white/10 backdrop-blur-md p-10 rounded-2xl shadow-lg space-y-6 z-10">
           <h2 className="text-2xl font-semibold mb-4">Quick Actions</h2>
           <p className="text-white/80 mb-6">Manage your finances with ease</p>
 
           <div className="flex flex-col space-y-5">
             <button
               onClick={() => navigate("/payment-details")}
-              className="flex items-center space-x-3 bg-[#138A97] hover:bg-[#0f6c77] transition border border-white/30 rounded-xl px-6 py-4 text-left"
+              className="flex items-center space-x-3 bg-[#138A97]/80 hover:bg-[#0f6c77]/80 transition border border-white/30 rounded-xl px-6 py-4 text-left"
             >
               <Wallet className="w-6 h-6" />
               <div>
@@ -121,7 +118,7 @@ const GetStarted = () => {
 
             <button
               onClick={() => navigate("/recharge")}
-              className="flex items-center space-x-3 bg-[#138A97] hover:bg-[#0f6c77] transition border border-white/30 rounded-xl px-6 py-4 text-left"
+              className="flex items-center space-x-3 bg-[#138A97]/80 hover:bg-[#0f6c77]/80 transition border border-white/30 rounded-xl px-6 py-4 text-left"
             >
               <Phone className="w-6 h-6" />
               <div>
@@ -134,7 +131,7 @@ const GetStarted = () => {
 
             <button
               onClick={() => navigate("/bills")}
-              className="flex items-center space-x-3 bg-[#138A97] hover:bg-[#0f6c77] transition border border-white/30 rounded-xl px-6 py-4 text-left"
+              className="flex items-center space-x-3 bg-[#138A97]/80 hover:bg-[#0f6c77]/80 transition border border-white/30 rounded-xl px-6 py-4 text-left"
             >
               <FileText className="w-6 h-6" />
               <div>
@@ -147,7 +144,7 @@ const GetStarted = () => {
 
             <button
               onClick={() => navigate("/sms")}
-              className="flex items-center space-x-3 bg-[#138A97] hover:bg-[#0f6c77] transition border border-white/30 rounded-xl px-6 py-4 text-left"
+              className="flex items-center space-x-3 bg-[#138A97]/80 hover:bg-[#0f6c77]/80 transition border border-white/30 rounded-xl px-6 py-4 text-left"
             >
               <Gift className="w-6 h-6" />
               <div>
@@ -158,15 +155,16 @@ const GetStarted = () => {
               </div>
             </button>
           </div>
+
         </div>
 
         {/* Right Section */}
-        <div className="w-full md:w-1/2 bg-[#18B0C4] p-10 rounded-2xl shadow-lg text-center">
+        <div className="w-full md:w-1/2 bg-white/10 backdrop-blur-md p-10 rounded-2xl shadow-lg text-center -mt-16">
           <div className="flex justify-center mb-4">
-            <Grid className="w-12 h-12 text-white" />
+            <Grid className="w-12 h-12 text-white/80" />
           </div>
-          <h2 className="text-2xl font-bold mb-3">Your Financial Hub</h2>
-          <p className="text-white/90 mb-6">
+          <h2 className="text-2xl font-bold mb-3 text-white/90">Your Financial Hub</h2>
+          <p className="text-white/70 mb-6">
             Access comprehensive insights, track spending patterns, and manage
             all your financial activities in one place.
           </p>
@@ -178,7 +176,17 @@ const GetStarted = () => {
             See Your Dashboard
           </button>
 
-          <div className="flex justify-around mt-8 text-white/90 text-sm">
+          {/* NEW Button: Loan Eligibility */}
+          <div className="mt-6">
+            <button
+              onClick={() => navigate("/loan_eligibility")}
+              className="bg-white text-[#18B0C4] font-semibold px-6 py-3 rounded-lg shadow-md hover:bg-gray-100 transition"
+            >
+              Loan Eligibility
+            </button>
+          </div>
+
+          <div className="flex justify-around mt-8 text-white/80 text-sm">
             <div>
               <p className="font-semibold text-white">24/7</p>
               <p>Support</p>
@@ -199,5 +207,3 @@ const GetStarted = () => {
 };
 
 export default GetStarted;
-
-
