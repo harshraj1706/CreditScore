@@ -11,6 +11,7 @@ import Frequency from "./pages/Frequency";
 import Recharge from "./pages/Recharge";
 import Bill from "./pages/Bill";
 import Sms from "./pages/Sms";
+import Dashboard from "./components/Dashboard";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path="/recharge" element={<Recharge />} /> 
         <Route path="/bills" element={<Bill />} />  
         <Route path="/sms" element={<Sms />} />
+        <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </BrowserRouter>
   );

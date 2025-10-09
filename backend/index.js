@@ -607,7 +607,8 @@ app.get("/check-status", async (req, res) => {
     }
 
     if (response.state === "COMPLETED") {
-      return res.redirect("http://localhost:5173/success");
+      return res.redirect(`${process.env.FRONTEND_URL}/success`);
+
     } else {
       return res.redirect("http://localhost:5173/failure");
     }
@@ -629,28 +630,29 @@ app.get("/get_payments", async (req, res) => {
 });
 
 
+// -------------------- PhonePe Weekly Overview --------------------
+
 //Frequency counter
 // -------------------- Get Payment Frequency --------------------
 app.get("/get_payment_frequency", async (req, res) => {
   try {
     const payments = await Payment.find();
 
-    // Current date
     const now = new Date();
 
-    // Filter payments for different time ranges
-    const oneDayAgo = new Date(now);
-    oneDayAgo.setDate(now.getDate() - 1);
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfWeek = new Date(startOfDay);
+    startOfWeek.setDate(startOfDay.getDate() - startOfDay.getDay()); // Sunday as start
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const oneWeekAgo = new Date(now);
-    oneWeekAgo.setDate(now.getDate() - 7);
+    let dailyCount = 0, weeklyCount = 0, monthlyCount = 0;
 
-    const oneMonthAgo = new Date(now);
-    oneMonthAgo.setMonth(now.getMonth() - 1);
-
-    const dailyCount = payments.filter(p => p.time >= oneDayAgo).length;
-    const weeklyCount = payments.filter(p => p.time >= oneWeekAgo).length;
-    const monthlyCount = payments.filter(p => p.time >= oneMonthAgo).length;
+    payments.forEach(p => {
+      const t = new Date(p.time);
+      if (t >= startOfDay) dailyCount++;
+      if (t >= startOfWeek) weeklyCount++;
+      if (t >= startOfMonth) monthlyCount++;
+    });
 
     res.json({
       daily: dailyCount,
@@ -738,6 +740,88 @@ app.get("/bill_stats", async (req, res) => {
     res.status(500).json({ message: "Error calculating bill stats" });
   }
 });
+
+// Get daily transactions for current week
+// Get daily stats for this week (Mon-Sun)
+// Get daily stats for current week (Mon-Sun) - UTC-safe
+app.get("/get_phonepe_daily_stats", async (req, res) => {
+  try {
+    const payments = await Payment.find();
+
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setUTCHours(0, 0, 0, 0);
+    startOfWeek.setUTCDate(startOfWeek.getUTCDate() - startOfWeek.getUTCDay()); // Sunday start
+
+    // Initialize 7 days
+    const dailyMap = {};
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startOfWeek);
+      date.setUTCDate(startOfWeek.getUTCDate() + i);
+      const dayName = date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+      dailyMap[dayName] = 0;
+    }
+
+    // Count payments per day
+    payments.forEach((p) => {
+      const paymentDate = new Date(p.time);
+      const dayName = paymentDate.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+      if (dailyMap[dayName] !== undefined) dailyMap[dayName]++;
+    });
+
+    const dailyStats = Object.keys(dailyMap).map(day => ({
+      name: day,
+      transactions: dailyMap[day],
+    }));
+
+    res.json(dailyStats);
+  } catch (err) {
+    console.error("❌ Error fetching daily stats:", err);
+    res.status(500).json({ message: "Error fetching daily stats" });
+  }
+});
+
+// Get weekly stats (last 4 weeks) - UTC-safe
+app.get("/get_phonepe_weekly_stats", async (req, res) => {
+  try {
+    const payments = await Payment.find();
+    const now = new Date();
+
+    const weeklyMap = {};
+
+    for (let i = 0; i < 4; i++) {
+      const weekStart = new Date(now);
+      weekStart.setUTCHours(0, 0, 0, 0);
+      weekStart.setUTCDate(weekStart.getUTCDate() - weekStart.getUTCDay() - i * 7);
+
+      const weekEnd = new Date(weekStart);
+      weekEnd.setUTCDate(weekStart.getUTCDate() + 6);
+      weekEnd.setUTCHours(23, 59, 59, 999);
+
+      const label = `${weekStart.toISOString().slice(0, 10)} - ${weekEnd.toISOString().slice(0, 10)}`;
+      weeklyMap[label] = 0;
+
+      payments.forEach((p) => {
+        const paymentDate = new Date(p.time);
+        if (paymentDate >= weekStart && paymentDate <= weekEnd) weeklyMap[label]++;
+      });
+    }
+
+    const weeklyStats = Object.keys(weeklyMap)
+      .sort() // optional: chronological order
+      .map(week => ({
+        name: week,
+        count: weeklyMap[week],
+      }));
+
+    res.json({ totalTransactions: payments.length, weeklyData: weeklyStats });
+  } catch (err) {
+    console.error("❌ Error fetching weekly stats:", err);
+    res.status(500).json({ message: "Error fetching weekly stats" });
+  }
+});
+
+
 
 
 // -------------------- Server --------------------

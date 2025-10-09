@@ -13,9 +13,12 @@
     "@heroicons/react": "^2.2.0",
     "axios": "^1.12.2",
     "firebase": "^12.3.0",
+    "lucide-react": "^0.545.0",
     "react": "^19.1.1",
+    "react-circular-progressbar": "^2.2.0",
     "react-dom": "^19.1.1",
-    "react-router-dom": "^7.9.3"
+    "react-router-dom": "^7.9.3",
+    "recharts": "^3.2.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
