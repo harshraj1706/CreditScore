@@ -80,7 +80,7 @@ const Recharge = () => {
       </div>
 
       {/* Recharge History */}
-      <div className="bg-white bg-opacity-20 rounded-lg p-6 max-w-4xl mx-auto shadow-lg">
+      <div className="bg-white bg-opacity-20 rounded-lg p-6 max-w-4xl mx-auto shadow-lg max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent">
         {recharges.length === 0 ? (
           <p>No recharge data found.</p>
         ) : (

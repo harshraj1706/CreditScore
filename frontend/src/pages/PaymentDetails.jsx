@@ -216,7 +216,7 @@ const PaymentDetails = () => {
       {/* Main Content */}
       <div className="flex justify-center items-start space-x-10 w-full max-w-6xl">
         {/* Left: Payment List */}
-        <div className="bg-white bg-opacity-20 rounded-lg p-6 w-[380px]">
+        <div className="bg-white bg-opacity-20 rounded-lg p-6 w-[380px] max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent">
           {payments.length === 0 ? (
             <p>No payments found.</p>
           ) : (
