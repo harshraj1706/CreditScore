@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; 
 import axios from "axios";
 import {
   LineChart,
@@ -16,22 +17,25 @@ import {
 import RechargeGraph from "./RechargeGraph";
 
 const Dashboard = () => {
+  const navigate = useNavigate(); 
   const [frequency, setFrequency] = useState({
     daily: 0,
     weekly: 0,
     monthly: 0,
     total: 0,
   });
-
+  const [rechargePoints, setRechargePoints] = useState(0);
   const [dailyStats, setDailyStats] = useState([]);
   const [weeklyStats, setWeeklyStats] = useState([]);
 
-  const pieData = [
-    { name: "Payment Frequency", value: 35, color: "#2563eb" },
-    { name: "Bill Upload", value: 25, color: "#22c55e" },
-    { name: "Vouchers", value: 20, color: "#a855f7" },
-    { name: "Recharge", value: 20, color: "#f59e0b" },
-  ];
+  // Recharge points calculation (200 max)
+  const calculateRechargePoints = (monthlyRecharges) => {
+    if (monthlyRecharges === 0) return 0;
+    if (monthlyRecharges <= 2) return 50;
+    if (monthlyRecharges <= 4) return 100;
+    if (monthlyRecharges <= 7) return 150;
+    return 200; // 8+ recharges
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,6 +44,9 @@ const Dashboard = () => {
           "http://localhost:5000/get_payment_frequency"
         );
         setFrequency(freqRes.data);
+
+        // calculate recharge points
+        setRechargePoints(calculateRechargePoints(freqRes.data.monthly));
 
         const dailyRes = await axios.get(
           "http://localhost:5000/get_phonepe_daily_stats"
@@ -58,6 +65,14 @@ const Dashboard = () => {
     fetchData();
   }, []);
 
+  // pieData with real recharge points
+  const pieData = [
+    { name: "Payment Frequency", value: 35, color: "#2563eb" },
+    { name: "Bill Upload", value: 25, color: "#22c55e" },
+    { name: "Vouchers", value: 20, color: "#a855f7" },
+    { name: "Recharge", value: rechargePoints / 2, color: "#f59e0b" }, // scaled to 0-100%
+  ];
+
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
       {/* Header */}
@@ -66,10 +81,13 @@ const Dashboard = () => {
           <h1 className="text-2xl font-bold text-blue-900">CreditSeva</h1>
           <p className="text-gray-500">Dashboard Overview</p>
         </div>
-        <div className="text-center">
-          <p className="text-sm text-gray-500">Credit Score</p>
-          <p className="text-2xl font-semibold text-blue-600">785</p>
-        </div>
+        <button
+            onClick={() => navigate("/credit-score")}
+            className="bg-white px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition"
+            >
+            <p className="text-sm text-green-600">Credit Score</p>
+            </button>
+
       </div>
 
       {/* Stats Cards */}
@@ -162,41 +180,39 @@ const Dashboard = () => {
       </div>
 
       {/* Pie Chart & RechargeGraph Side by Side */}
-      {/* Pie Chart & RechargeGraph Side by Side */}
-<div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-  {/* Credit Score Breakdown */}
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center w-full">
-    <h2 className="text-lg font-semibold text-gray-800 mb-4">
-      Credit Score Breakdown
-    </h2>
-    <div className="w-full h-64">
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={pieData}
-            dataKey="value"
-            nameKey="name"
-            outerRadius={90}
-            label={(entry) => `${entry.name}: ${entry.value}%`}
-          >
-            {pieData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.color} />
-            ))}
-          </Pie>
-          <Legend />
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
-  </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+        {/* Credit Score Breakdown */}
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center w-full">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+            Credit Score Breakdown
+          </h2>
+          <div className="w-full h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  dataKey="value"
+                  nameKey="name"
+                  outerRadius={90}
+                  label={(entry) => `${entry.name}: ${entry.value}%`}
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
 
-  {/* Recharge Graph */}
-  <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex justify-center w-full">
-    <div className="w-full h-64">
-      <RechargeGraph />
-    </div>
-  </div>
-</div>
-
+        {/* Recharge Graph */}
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex justify-center w-full">
+          <div className="w-full h-64">
+            <RechargeGraph />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

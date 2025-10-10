@@ -381,7 +381,67 @@ app.get("/get_phonepe_weekly_stats", async (req, res) => {
   }
 });
 
+// Dummy data for testing
+// app.get("/get_user_score", (req, res) => {
+//   try {
+//     const now = new Date();
+//     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
+//     // Count all recharges in the current month
+//     const rechargeCount = Recharge.countDocuments({
+//       date: { $gte: monthStart }
+//     });
+
+//     let rechargePoints = 0;
+//     if (rechargeCount === 0) rechargePoints = 0;
+//     else if (rechargeCount <= 2) rechargePoints = 50;
+//     else if (rechargeCount <= 4) rechargePoints = 100;
+//     else if (rechargeCount <= 7) rechargePoints = 150;
+//     else rechargePoints = 200;
+
+//     res.json({
+//       rechargePoints,
+//       upiPoints: 0,
+//       vouchingPoints: 0,
+//       billPoints: 0
+//     });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ error: 'Server error' });
+//   }
+// });
+
+
+app.get("/get_user_score", async (req, res) => {
+  try {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    // ✅ Wait for MongoDB query to finish
+    const rechargeCount = await Recharge.countDocuments({
+      date: { $gte: monthStart },
+    });
+
+    // ✅ Calculate recharge points based on count
+    let rechargePoints = 0;
+    if (rechargeCount === 0) rechargePoints = 0;
+    else if (rechargeCount <= 2) rechargePoints = 50;
+    else if (rechargeCount <= 4) rechargePoints = 100;
+    else if (rechargeCount <= 7) rechargePoints = 150;
+    else rechargePoints = 200;
+
+    // ✅ Send all score components
+    res.json({
+      rechargePoints,
+      upiPoints: 0,
+      vouchingPoints: 0,
+      billPoints: 0,
+    });
+  } catch (err) {
+    console.error("Error fetching user score:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
 
 
 // -------------------- Server --------------------
