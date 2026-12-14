@@ -22,9 +22,9 @@ const Sms = () => {
       const data = await response.json();
 
       if (response.ok) {
-        setStatus("✅ Message sent successfully!");
+        setStatus("✅ Message sent successfully to your phone!");
       } else {
-        setStatus(`❌ Failed: ${data.details}`);
+        setStatus(`❌ Failed: ${data.details || data.error}`);
       }
     } catch (err) {
       setStatus(`⚠️ Error: ${err.message}`);

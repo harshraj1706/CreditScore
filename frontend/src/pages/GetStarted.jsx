@@ -77,7 +77,7 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Grid, Wallet, Phone, FileText, Gift } from "lucide-react";
+import { Grid, Wallet, Phone, FileText, Gift, Award, Download } from "lucide-react";
 
 const GetStarted = () => {
   const navigate = useNavigate();
@@ -87,12 +87,21 @@ const GetStarted = () => {
       {/* Header */}
       <header className="flex justify-between items-center px-10 py-6">
         <h1 className="text-3xl font-semibold">CreditSeva</h1>
-        <button
-          onClick={() => navigate("/login")}
-          className="flex items-center space-x-2 bg-white text-[#1AA6B7] px-5 py-2 rounded-lg font-medium hover:bg-gray-100 transition"
-        >
-          <span>Logout</span>
-        </button>
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => navigate("/certificate")}
+            className="flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-2 rounded-lg font-medium shadow transition text-sm"
+          >
+            <Award className="w-4 h-4 text-amber-300" />
+            <span>Download Certificate</span>
+          </button>
+          <button
+            onClick={() => navigate("/login")}
+            className="flex items-center space-x-2 bg-white text-[#1AA6B7] px-5 py-2 rounded-lg font-medium hover:bg-gray-100 transition"
+          >
+            <span>Logout</span>
+          </button>
+        </div>
       </header>
 
       {/* Main Container */}
@@ -169,21 +178,34 @@ const GetStarted = () => {
             all your financial activities in one place.
           </p>
 
-          <button
-            onClick={() => navigate("/dashboard")}
-            className="bg-white text-[#18B0C4] font-semibold px-8 py-3 rounded-lg shadow-md hover:bg-gray-100 transition"
-          >
-            See Your Dashboard
-          </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="w-full sm:w-auto bg-white text-[#18B0C4] font-semibold px-6 py-3 rounded-lg shadow-md hover:bg-gray-100 transition"
+            >
+              See Your Dashboard
+            </button>
 
-          {/* NEW Button: Loan Eligibility */}
-          <div className="mt-6">
             <button
               onClick={() => navigate("/loan_eligibility")}
-              className="bg-white text-[#18B0C4] font-semibold px-6 py-3 rounded-lg shadow-md hover:bg-gray-100 transition"
+              className="w-full sm:w-auto bg-white text-[#18B0C4] font-semibold px-6 py-3 rounded-lg shadow-md hover:bg-gray-100 transition"
             >
               Loan Eligibility
             </button>
+          </div>
+
+          {/* Official Bank Certificate Button */}
+          <div className="mt-4">
+            <button
+              onClick={() => navigate("/certificate")}
+              className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 border border-emerald-300/40"
+            >
+              <Award className="w-5 h-5 text-amber-300" />
+              <span>Download Official Bank Certificate</span>
+            </button>
+            <p className="text-xs text-white/70 mt-1.5">
+              Show this verified credit report to SBI, PNB & NBFCs for instant loan disbursals
+            </p>
           </div>
 
           <div className="flex justify-around mt-8 text-white/80 text-sm">

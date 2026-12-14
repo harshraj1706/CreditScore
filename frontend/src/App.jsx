@@ -14,6 +14,7 @@ import Sms from "./pages/Sms";
 import Dashboard from "./components/Dashboard";
 import LoanEligibility from "./components/LoanEligibility";
 import CreditScore from "./components/CreditScore";
+import Certificate from "./pages/Certificate";
 
 function App() {
   return (
@@ -33,7 +34,9 @@ function App() {
         <Route path="/sms" element={<Sms />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/loan_eligibility" element={<LoanEligibility />} />
+        <Route path="/loan-eligibility" element={<LoanEligibility />} />
         <Route path="/credit-score" element={<CreditScore />} />
+        <Route path="/certificate" element={<Certificate />} />
       </Routes>
 
     </BrowserRouter>

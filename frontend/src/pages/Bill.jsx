@@ -15,16 +15,17 @@ const Bill = () => {
   const [stats, setStats] = useState(null);
 
   // --- Fetch monthly stats from backend ---
+  const fetchStats = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/bill_stats");
+      const data = await res.json();
+      setStats(data);
+    } catch (err) {
+      console.error("❌ Error fetching stats:", err);
+    }
+  };
+
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await fetch("http://localhost:5000/bill_stats");
-        const data = await res.json();
-        setStats(data);
-      } catch (err) {
-        console.error("❌ Error fetching stats:", err);
-      }
-    };
     fetchStats();
   }, []);
 
@@ -57,6 +58,12 @@ const Bill = () => {
       const data = await res.json();
       alert("✅ Bill uploaded successfully!");
       console.log("Uploaded bill:", data);
+      await fetchStats();
+      // Clear uploaded bill form
+      setBills((prev) => ({
+        ...prev,
+        [type]: { date: "", file: null },
+      }));
     } catch (err) {
       console.error("❌ Upload error:", err);
       alert("Upload failed! Check console for details.");
